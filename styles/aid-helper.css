@@ -1,0 +1,52 @@
+/* ---------- Window ---------- */
+.jtr-aid-helper .jtr-aid { display: flex; flex-direction: column; gap: 0.6rem; }
+.jtr-aid-helper .jtr-aid h3,
+.jtr-aid-helper .jtr-aid h4 { margin: 0 0 0.3rem; border: none; }
+.jtr-aid-helper .jtr-aid .hint { font-size: 0.85em; opacity: 0.75; margin: 0; }
+.jtr-aid-helper .jtr-aid .row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.jtr-aid-helper .jtr-aid .row label { flex: 0 0 11rem; }
+.jtr-aid-helper .jtr-aid .row select { flex: 1; }
+
+.jtr-aid-helper .jtr-aid .main-check,
+.jtr-aid-helper .jtr-aid .aider {
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.jtr-aid-helper .jtr-aid .main-check { padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-border, #7a7971); }
+.jtr-aid-helper .jtr-aid .main-check img { width: 48px; height: 48px; border: none; object-fit: cover; }
+.jtr-aid-helper .jtr-aid .aider img { width: 32px; height: 32px; border: none; object-fit: cover; }
+.jtr-aid-helper .jtr-aid .details { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jtr-aid-helper .jtr-aid .name { font-weight: bold; }
+.jtr-aid-helper .jtr-aid .dc { display: flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.jtr-aid-helper .jtr-aid .dc input { width: 3.5rem; text-align: center; }
+.jtr-aid-helper .jtr-aid .aiders { display: flex; flex-direction: column; gap: 0.35rem; }
+.jtr-aid-helper .jtr-aid .aider { padding: 0.25rem; border-radius: 4px; }
+.jtr-aid-helper .jtr-aid .aider.pending { outline: 1px dashed #c9a227; }
+.jtr-aid-helper .jtr-aid .aider .status { font-size: 0.85em; white-space: nowrap; }
+.jtr-aid-helper .jtr-aid .aider.pending .status,
+.jtr-aid-helper .jtr-aid .aider.pending .approve { color: #c9a227; }
+.jtr-aid-helper .jtr-aid .aider.approved .status,
+.jtr-aid-helper .jtr-aid .aider.approved .approve { color: #3c9a3c; }
+.jtr-aid-helper .jtr-aid button.approve,
+.jtr-aid-helper .jtr-aid button.icon { flex: 0 0 2rem; width: 2rem; padding: 0; }
+.jtr-aid-helper .jtr-aid .add-aid { display: flex; gap: 0.4rem; }
+.jtr-aid-helper .jtr-aid .add-aid select { flex: 1; min-width: 0; }
+.jtr-aid-helper .jtr-aid .add-aid button { flex: 0 0 auto; }
+.jtr-aid-helper .jtr-aid footer { display: flex; gap: 0.5rem; justify-content: flex-end; }
+
+/* ---------- Chat card ---------- */
+.jtr-aid-card header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.jtr-aid-card header img { width: 36px; height: 36px; border: none; object-fit: cover; }
+.jtr-aid-card .name { font-weight: bold; }
+.jtr-aid-card .stat { font-size: 0.9em; opacity: 0.8; }
+.jtr-aid-card .result { display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; padding: 0.3rem; border-radius: 4px; background: rgba(0, 0, 0, 0.06); }
+.jtr-aid-card .result .total { font-size: 1.8em; font-weight: bold; }
+.jtr-aid-card .result .degree { font-size: 1.1em; font-weight: bold; text-transform: uppercase; }
+.jtr-aid-card .breakdown { text-align: center; font-size: 0.85em; margin: 0.25rem 0 0.4rem; }
+.jtr-aid-card table.aids { width: 100%; font-size: 0.85em; margin: 0; }
+.jtr-aid-card table.aids th { text-align: left; }
+.jtr-aid-card table.aids td.value { white-space: nowrap; }
+.jtr-aid-card tr.not-applied td.value { opacity: 0.55; text-decoration: line-through; }
+.jtr-aid-card .critical-success { color: #2e7d32; }
+.jtr-aid-card .success { color: #1565c0; }
+.jtr-aid-card .failure { color: #c62828; }
+.jtr-aid-card .critical-failure { color: #8b0000; }

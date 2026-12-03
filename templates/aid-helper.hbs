@@ -1,0 +1,101 @@
+<div class="jtr-aid">
+{{#unless request}}
+  <section class="start">
+    <h3>Start an Aid request</h3>
+    {{#if start.canStart}}
+      <div class="row">
+        <label>Who is making the check?</label>
+        <select data-change="draft-actor">
+          {{#each start.actorChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <div class="row">
+        <label>Check</label>
+        <select data-change="draft-stat">
+          {{#each start.statChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <footer><button type="button" data-action="create"><i class="fa-solid fa-play"></i> Start</button></footer>
+    {{else}}
+      <p class="hint">You have no characters to choose{{#if isGM}} — select a token, or add player characters{{/if}}.</p>
+    {{/if}}
+  </section>
+{{else}}
+  <section class="main-check">
+    <img src="{{main.img}}" alt="">
+    <div class="details">
+      <div class="name">{{main.name}}</div>
+      {{#if main.statChoices}}
+        <select data-change="main-stat">
+          {{#each main.statChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      {{else}}
+        <div class="stat">{{main.statLabel}}</div>
+      {{/if}}
+      <div class="hint">Started by {{startedBy}}</div>
+    </div>
+    {{#if isGM}}
+      <label class="dc">Check DC <input type="number" data-dc="main" value="{{main.dc}}" placeholder="—"></label>
+    {{/if}}
+  </section>
+
+  <section class="aiders">
+    <h4>Aiding</h4>
+    {{#each aiders}}
+      <div class="aider {{#if approved}}approved{{else}}pending{{/if}}">
+        <img src="{{img}}" alt="">
+        <div class="details">
+          <div class="name">{{name}}</div>
+          {{#if statChoices}}
+            <select data-change="aider-stat" data-uuid="{{actorUuid}}">
+              {{#each statChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+            </select>
+          {{else}}
+            <div class="stat">{{statLabel}}</div>
+          {{/if}}
+        </div>
+        {{#if ../isGM}}
+          <label class="dc">DC <input type="number" data-dc="{{actorUuid}}" value="{{dc}}" placeholder="{{../defaultAidDC}}"></label>
+          <button type="button" class="approve" data-action="toggleApproved" data-uuid="{{actorUuid}}"
+            data-tooltip="{{#if approved}}Approved — click to un-approve{{else}}Pending — click to approve{{/if}}">
+            <i class="fa-solid {{#if approved}}fa-circle-check{{else}}fa-hourglass-half{{/if}}"></i>
+          </button>
+        {{else}}
+          <span class="status">{{#if approved}}Approved{{else}}Pending{{/if}}</span>
+        {{/if}}
+        {{#if canRemove}}
+          <button type="button" class="icon" data-action="removeAider" data-uuid="{{actorUuid}}" data-tooltip="Remove">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        {{/if}}
+      </div>
+    {{else}}
+      <p class="hint">No one is Aiding yet.</p>
+    {{/each}}
+  </section>
+
+  {{#if addAid.available}}
+    <section class="add-aid">
+      <select data-change="aid-draft-actor">
+        {{#each addAid.actorChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+      <select data-change="aid-draft-stat">
+        {{#each addAid.statChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+      <button type="button" data-action="addAider"><i class="fa-solid fa-handshake-angle"></i> Aid this check</button>
+    </section>
+  {{/if}}
+
+  <footer>
+    {{#if isGM}}
+      <button type="button" data-action="execute" {{#unless canExecute}}disabled{{/unless}}
+        {{#if pending}}data-tooltip="{{pending}} Aid(s) still pending"{{/if}}>
+        <i class="fa-solid fa-dice-d20"></i> Execute
+      </button>
+    {{/if}}
+    {{#if canCancel}}
+      <button type="button" data-action="cancel"><i class="fa-solid fa-ban"></i> Cancel request</button>
+    {{/if}}
+  </footer>
+{{/unless}}
+</div>
