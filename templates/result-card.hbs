@@ -3,30 +3,36 @@
     <img src="{{main.img}}" alt="">
     <div>
       <div class="name">{{main.name}}</div>
-      <div class="stat">{{main.statLabel}}{{#if hasAid}} — Aided{{/if}}</div>
+      <div class="stat">{{main.statLabel}}{{#if hasAid}} · Aided{{/if}}</div>
     </div>
   </header>
-  <div class="result {{main.degree.css}}">
-    <span class="total">{{main.total}}</span>
-    <span class="degree">{{main.degree.label}}</span>
-  </div>
-  <div class="breakdown">d20 {{main.natural}} {{main.totalModifier}}{{#if hasAid}} · Aid adjustment <strong>{{aidAdjustment}}</strong> (circumstance){{/if}}</div>
+
+  {{#if main.pending}}
+    <div class="result pending"><span class="degree">Rolling…</span></div>
+  {{else}}
+    <div class="result {{main.degree.css}}">
+      <span class="total">{{main.total}}</span>
+      <span class="degree">{{main.degree.label}}</span>
+    </div>
+    <div class="breakdown">d20 {{main.natural}} {{main.totalModifier}}{{#if hasAid}} · Aid <strong>{{aidAdjustment}}</strong>{{/if}}</div>
+  {{/if}}
 
   {{#if hasAid}}
     <table class="aids">
-      <thead><tr><th>Aid</th><th>Check</th><th>Roll</th><th>Result</th><th></th></tr></thead>
+      <colgroup><col><col class="roll"><col class="result"><col class="value"></colgroup>
+      <thead>
+        <tr><th>Aid</th><th class="num">Roll</th><th class="mid">Result</th><th class="num">±</th></tr>
+      </thead>
       <tbody>
         {{#each aids}}
-          <tr class="{{status}}">
-            <td>{{name}}</td>
-            <td>{{statLabel}}</td>
-            <td data-tooltip="d20 {{natural}}">{{total}}</td>
-            <td class="{{degree.css}}">{{degree.label}}</td>
-            <td class="value">
-              {{value}}
-              {{#if (eq status "applied")}}<i class="fa-solid fa-check" data-tooltip="Applied"></i>{{/if}}
-              {{#if (eq status "not-applied")}}<i class="fa-solid fa-minus" data-tooltip="Not applied: a higher circumstance bonus or worse penalty took precedence"></i>{{/if}}
+          <tr>
+            <td>
+              <div class="aider">{{name}}</div>
+              <div class="check" data-tooltip="{{statLabel}}">{{statLabel}}</div>
             </td>
+            <td class="num" data-tooltip="d20 {{natural}}">{{total}}</td>
+            <td class="mid {{degree.css}}">{{degree.short}}</td>
+            <td class="num {{status}}">{{value}}</td>
           </tr>
         {{/each}}
       </tbody>

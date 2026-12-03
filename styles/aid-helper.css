@@ -35,17 +35,29 @@
 
 /* ---------- Chat card ---------- */
 .jtr-aid-card header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
-.jtr-aid-card header img { width: 36px; height: 36px; border: none; object-fit: cover; }
+.jtr-aid-card header img { width: 32px; height: 32px; border: none; object-fit: cover; }
 .jtr-aid-card .name { font-weight: bold; }
 .jtr-aid-card .stat { font-size: 0.9em; opacity: 0.8; }
-.jtr-aid-card .result { display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; padding: 0.3rem; border-radius: 4px; background: rgba(0, 0, 0, 0.06); }
-.jtr-aid-card .result .total { font-size: 1.8em; font-weight: bold; }
-.jtr-aid-card .result .degree { font-size: 1.1em; font-weight: bold; text-transform: uppercase; }
-.jtr-aid-card .breakdown { text-align: center; font-size: 0.85em; margin: 0.25rem 0 0.4rem; }
-.jtr-aid-card table.aids { width: 100%; font-size: 0.85em; margin: 0; }
-.jtr-aid-card table.aids th { text-align: left; }
-.jtr-aid-card table.aids td.value { white-space: nowrap; }
-.jtr-aid-card tr.not-applied td.value { opacity: 0.55; text-decoration: line-through; }
+.jtr-aid-card .result { display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; padding: 0.25rem; border-radius: 4px; background: rgba(0, 0, 0, 0.06); }
+.jtr-aid-card .result .total { font-size: 1.7em; font-weight: bold; }
+.jtr-aid-card .result .degree { font-size: 1.05em; font-weight: bold; text-transform: uppercase; }
+.jtr-aid-card .result.pending { padding: 0.55rem 0.25rem; }
+.jtr-aid-card .result.pending .degree { font-style: italic; text-transform: none; opacity: 0.7; }
+.jtr-aid-card .breakdown { text-align: center; font-size: 0.85em; margin: 0.2rem 0 0.35rem; }
+
+.jtr-aid-card table.aids { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin: 0.3rem 0 0; border: none; background: none; }
+.jtr-aid-card table.aids col.roll { width: 32px; }
+.jtr-aid-card table.aids col.result { width: 62px; }
+.jtr-aid-card table.aids col.value { width: 28px; }
+.jtr-aid-card table.aids th { font-size: 11px; font-weight: normal; opacity: 0.7; text-align: left; padding: 0 0 2px; border-bottom: 1px solid rgba(0, 0, 0, 0.15); background: none; }
+.jtr-aid-card table.aids td { padding: 3px 0; vertical-align: middle; border: none; }
+.jtr-aid-card table.aids tr { background: none; }
+.jtr-aid-card table.aids .num { text-align: right; }
+.jtr-aid-card table.aids .mid { text-align: center; }
+.jtr-aid-card table.aids .aider { font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jtr-aid-card table.aids .check { font-size: 11px; opacity: 0.75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jtr-aid-card table.aids td.not-applied { text-decoration: line-through; opacity: 0.5; }
+
 .jtr-aid-card .critical-success { color: #2e7d32; }
 .jtr-aid-card .success { color: #1565c0; }
 .jtr-aid-card .failure { color: #c62828; }

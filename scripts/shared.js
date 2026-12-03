@@ -6,7 +6,9 @@ export const TEMPLATES = {
     card: `modules/${MODULE_ID}/templates/result-card.hbs`,
 };
 export const DEGREE_LABELS = ["Critical Failure", "Failure", "Success", "Critical Success"];
-export const DEGREE_CLASSES = ["critical-failure", "failure", "success", "critical-success"];
+export const DEGREE_SHORT = ["Crit fail", "Failure", "Success", "Crit succ"];
+export const MAIN_REVEAL_DELAY_MS = 3000;
+export const DEGREE_CLASSES =["critical-failure", "failure", "success", "critical-success"];
 
 /** The shared request (world setting). Returns null when no request is open. */
 export function getRequest() {

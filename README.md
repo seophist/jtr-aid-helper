@@ -8,7 +8,7 @@ A Foundry VTT v14 module for the Pathfinder 2e **Aid** reaction ([Player Core p.
 2. Players click **Aid this check** with one of their characters and pick the skill they'll Aid with. New entries are **Pending**.
 3. The GM sets the **Check DC** and each **Aid DC** (blank = 15). Players never see DCs.
 4. The GM approves or removes each Aid. Execute is enabled once nothing is pending.
-5. **Execute** rolls each Aid check, turns the results into circumstance modifiers, rolls the main check with them, and posts one card to chat.
+5. **Execute** rolls each Aid check and posts them to chat, waits 3 seconds, then rolls the main check with the Aid circumstance modifiers and reveals it on the same card.
 
 ### Aid results
 

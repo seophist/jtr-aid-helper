@@ -2,6 +2,8 @@ import {
     DEFAULT_AID_DC,
     DEGREE_CLASSES,
     DEGREE_LABELS,
+    DEGREE_SHORT,
+    MAIN_REVEAL_DELAY_MS,
     MODULE_ID,
     TEMPLATES,
     aidValue,
@@ -16,9 +18,22 @@ import { clearRequest } from "./ops.js";
 
 let executing = false;
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const degreeView = (d) => ({
+    label: DEGREE_LABELS[d] ?? "—",
+    short: DEGREE_SHORT[d] ?? "—",
+    css: DEGREE_CLASSES[d] ?? "",
+});
+
+function playDiceSound() {
+    foundry.audio.AudioHelper.play({ src: CONFIG.sounds.dice, volume: 0.8, autoplay: true, loop: false }, true);
+}
+
 /**
- * GM-only. Rolls every approved Aid check, converts the results to circumstance
- * modifiers, rolls the main check with them, and posts one public card.
+ * GM-only. Rolls every approved Aid check and posts the card with those results,
+ * waits MAIN_REVEAL_DELAY_MS, then rolls the main check (with the Aid results as
+ * circumstance modifiers) and updates the same card to reveal it.
  * No DC is written to chat: rolls are made with createMessage: false.
  */
 export async function executeRequest() {
@@ -75,7 +90,39 @@ export async function executeRequest() {
             aids.push({ actor, stat, roll, degree, value, modifier });
         }
 
-        // 2. Main check, with the Aid results as circumstance modifiers.
+        const context = {
+            main: {
+                name: mainActor.name,
+                img: mainActor.img,
+                statLabel: mainStat.label,
+                pending: true,
+            },
+            hasAid: aids.length > 0,
+            aids: aids.map((a) => ({
+                name: a.actor.name,
+                statLabel: a.stat.label,
+                total: a.roll.total,
+                natural: a.roll.naturalResult,
+                degree: degreeView(a.degree),
+                value: a.value === 0 ? "—" : signed(a.value),
+                status: "",
+            })),
+        };
+
+        // 2. Post the card with the Aid results; main check still hidden
+        const render = () => foundry.applications.handlebars.renderTemplate(TEMPLATES.card, context);
+        let message = null;
+        if (context.hasAid) {
+            message = await ChatMessage.implementation.create({
+                speaker: ChatMessage.implementation.getSpeaker({ actor: mainActor }),
+                content: await render(),
+                sound: CONFIG.sounds.dice,
+                flags: { [MODULE_ID]: { requestId: request.id } },
+            });
+            await wait(MAIN_REVEAL_DELAY_MS);
+        }
+
+        // 3. Main check, with the Aid results as circumstance modifiers.
         //    PF2e applies the stacking rules and marks the losers enabled = false.
         const modifiers = aids.map((a) => a.modifier).filter(Boolean);
         const mainRoll = await mainStat.roll({
@@ -89,44 +136,34 @@ export async function executeRequest() {
             return;
         }
 
-        const appliedTotal = modifiers.filter((m) => m.enabled).reduce((sum, m) => sum + m.modifier, 0);
-
-        // 3. Result card
-        const degreeView = (d) => ({ label: DEGREE_LABELS[d] ?? "—", css: DEGREE_CLASSES[d] ?? "" });
-        const context = {
-            main: {
-                name: mainActor.name,
-                img: mainActor.img,
-                statLabel: mainStat.label,
-                total: mainRoll.total,
-                natural: mainRoll.naturalResult,
-                totalModifier: (mainRoll.options.totalModifier ?? 0) < 0
-                    ? `− ${Math.abs(mainRoll.options.totalModifier)}`
-                    : `+ ${mainRoll.options.totalModifier ?? 0}`,
-                degree: degreeView(mainRoll.degreeOfSuccess),
-            },
-            hasAid: aids.length > 0,
-            aidAdjustment: signed(appliedTotal),
-            aids: aids.map((a) => ({
-                name: a.actor.name,
-                img: a.actor.img,
-                statLabel: a.stat.label,
-                total: a.roll.total,
-                natural: a.roll.naturalResult,
-                degree: degreeView(a.degree),
-                value: a.value === 0 ? "—" : signed(a.value),
-                status: a.value === 0 ? "none" : a.modifier.enabled ? "applied" : "not-applied",
-            })),
+        const totalModifier = mainRoll.options.totalModifier ?? 0;
+        context.main = {
+            ...context.main,
+            pending: false,
+            total: mainRoll.total,
+            natural: mainRoll.naturalResult,
+            totalModifier: totalModifier < 0 ? `− ${Math.abs(totalModifier)}` : `+ ${totalModifier}`,
+            degree: degreeView(mainRoll.degreeOfSuccess),
         };
-        const content = await foundry.applications.handlebars.renderTemplate(TEMPLATES.card, context);
-        await ChatMessage.implementation.create({
-            speaker: ChatMessage.implementation.getSpeaker({ actor: mainActor }),
-            content,
-            sound: CONFIG.sounds.dice,
-            flags: { [MODULE_ID]: { requestId: request.id } },
+        context.aidAdjustment = signed(modifiers.filter((m) => m.enabled).reduce((sum, m) => sum + m.modifier, 0));
+        aids.forEach((a, i) => {
+            context.aids[i].status = a.modifier ? (a.modifier.enabled ? "applied" : "not-applied") : "";
         });
 
-        // 4. Close the request everywhere and forget the DCs
+        // 4. Reveal: update the card (or post it, if nobody Aided)
+        if (message) {
+            await message.update({ content: await render() });
+            playDiceSound();
+        } else {
+            await ChatMessage.implementation.create({
+                speaker: ChatMessage.implementation.getSpeaker({ actor: mainActor }),
+                content: await render(),
+                sound: CONFIG.sounds.dice,
+                flags: { [MODULE_ID]: { requestId: request.id } },
+            });
+        }
+
+        // 5. Close the request everywhere and forget the DCs
         await setDCs({});
         await clearRequest();
     } finally {
